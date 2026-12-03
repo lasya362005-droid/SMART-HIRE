@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHire 2.0</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- Navigation -->
+
+<header class="navbar">
+    <div class="logo">SmartHire <span>2.0</span></div>
+
+    <div class="nav-actions">
+        <span id="currentUser"></span>
+        <button id="logoutBtn" class="secondary hidden" onclick="logout()">
+            Logout
+        </button>
+    </div>
+</header>
+
+<!-- Login Page -->
+
+<section id="loginPage" class="auth-page">
+
+    <div class="auth-card">
+
+        <div class="brand-icon">S</div>
+
+        <h1>Welcome to SmartHire</h1>
+        <p>Smarter recruitment. Better opportunities.</p>
+
+        <form onsubmit="login(event)">
+
+            <label>Login as</label>
+
+            <select id="loginRole">
+                <option value="applicant">Applicant</option>
+                <option value="recruiter">Recruiter</option>
+            </select>
+
+            <label>Email address</label>
+            <input type="email" id="loginEmail"
+                placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" id="loginPassword"
+                placeholder="Enter your password" required>
+
+            <button class="primary full" type="submit">
+                Login
+            </button>
+
+        </form>
+
+        <p id="loginMessage" class="message"></p>
+
+        <p>
+            Don't have an account?
+            <a href="#" onclick="showPage('registerPage')">
+                Create account
+            </a>
+        </p>
+
+        <small>Local demonstration — use fictional data.</small>
+
+    </div>
+
+</section>
+
+<!-- Registration Page -->
+
+<section id="registerPage" class="auth-page hidden">
+
+    <div class="auth-card">
+
+        <div class="brand-icon">S</div>
+
+        <h1>Create an account</h1>
+        <p>Start your SmartHire journey.</p>
+
+        <form onsubmit="register(event)">
+
+            <label>Full name</label>
+            <input type="text" id="registerName" required>
+
+            <label>Email address</label>
+            <input type="email" id="registerEmail" required>
+
+            <label>Account type</label>
+
+            <select id="registerRole">
+                <option value="applicant">Applicant</option>
+                <option value="recruiter">Recruiter</option>
+            </select>
+
+            <label>Password</label>
+            <input type="password" id="registerPassword"
+                minlength="8" required>
+
+            <label>Confirm password</label>
+            <input type="password" id="confirmPassword" required>
+
+            <button class="primary full" type="submit">
+                Create account
+            </button>
+
+        </form>
+
+        <p id="registerMessage" class="message"></p>
+
+        <p>
+            Already have an account?
+            <a href="#" onclick="showPage('loginPage')">Login</a>
+        </p>
+
+    </div>
+
+</section>
+
+<!-- Recruiter Dashboard -->
+
+<section id="recruiterPage" class="dashboard hidden">
+
+    <div class="welcome">
+        <h1>Recruiter Dashboard</h1>
+        <p>Manage, categorize and review candidate applications.</p>
+    </div>
+
+    <!-- Statistics -->
+
+    <div class="stats-grid">
+
+        <div class="stat lavender">
+            <p>Total resumes</p>
+            <h2 id="totalResumes">0</h2>
+        </div>
+
+        <div class="stat mint">
+            <p>Selected resumes</p>
+            <h2 id="selectedResumes">0</h2>
+        </div>
+
+        <div class="stat pink">
+            <p>Not selected</p>
+            <h2 id="rejectedResumes">0</h2>
+        </div>
+
+        <div class="stat peach">
+            <p>Pending review</p>
+            <h2 id="pendingResumes">0</h2>
+        </div>
+
+    </div>
+
+    <div class="two-column">
+
+        <!-- Create Job -->
+
+        <div class="panel">
+
+            <h2>Create a job opening</h2>
+
+            <form onsubmit="createJob(event)">
+
+                <label>Job role</label>
+                <select id="jobRole"></select>
+
+                <label>Job description</label>
+                <textarea id="jobDescription" rows="4"
+                    placeholder="Enter job requirements" required></textarea>
+
+                <label>Required skills (comma separated)</label>
+                <input id="jobSkills"
+                    placeholder="Python, Flask, SQL" required>
+
+                <button class="primary full" type="submit">
+                    Publish job
+                </button>
+
+            </form>
+
+            <p id="jobMessage" class="message"></p>
+
+        </div>
+
+        <!-- Bulk Resume Upload -->
+
+        <div class="panel">
+
+            <h2>Bulk resume screening</h2>
+            <p>Upload multiple fictional resumes for analysis.</p>
+
+            <label class="upload-zone">
+
+                <span class="upload-icon">↑</span>
+
+                <strong>Upload resumes</strong>
+
+                <small>PDF, DOCX and TXT</small>
+
+                <input type="file" id="bulkFiles"
+                    accept=".pdf,.docx,.txt" multiple>
+
+            </label>
+
+            <button class="primary full" onclick="bulkAnalyze()">
+                Categorize and grade
+            </button>
+
+            <p id="bulkMessage" class="message"></p>
+
+        </div>
+
+    </div>
+
+    <!-- Analytics -->
+
+    <div class="two-column">
+
+        <div class="panel">
+
+            <h2>Role-wise distribution</h2>
+
+            <div class="chart-container">
+                <canvas id="roleChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Application status</h2>
+
+            <div class="chart-container">
+                <canvas id="statusChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Candidate Results -->
+
+    <div class="panel">
+
+        <div class="section-heading">
+
+            <h2>Candidate applications</h2>
+
+            <button class="secondary" onclick="exportCSV()">
+                Export CSV
+            </button>
+
+        </div>
+
+        <div class="filters">
+
+            <input id="searchCandidate"
+                placeholder="Search candidates..."
+                oninput="renderRecruiter()">
+
+            <select id="roleFilter" onchange="renderRecruiter()">
+                <option value="all">All job roles</option>
+            </select>
+
+            <select id="statusFilter" onchange="renderRecruiter()">
+                <option value="all">All statuses</option>
+                <option value="Selected">Selected</option>
+                <option value="Not selected">Not selected</option>
+                <option value="Pending">Pending</option>
+            </select>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Job role</th>
+                        <th>Score</th>
+                        <th>Grade</th>
+                        <th>Skills</th>
+                        <th>Status</th>
+                        <th>Reason</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="candidateTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Published jobs</h2>
+
+        <div id="recruiterJobs"></div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Simulated email outbox</h2>
+
+        <p>Acceptance and rejection email previews appear here.</p>
+
+        <div id="emailOutbox"></div>
+
+    </div>
+
+</section>
+
+<!-- Applicant Dashboard -->
+
+<section id="applicantPage" class="dashboard hidden">
+
+    <div class="welcome">
+
+        <h1 id="applicantWelcome">Applicant Dashboard</h1>
+
+        <p>Explore opportunities and track your applications.</p>
+
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat lavender">
+            <p>Total applications</p>
+            <h2 id="myTotal">0</h2>
+        </div>
+
+        <div class="stat mint">
+            <p>Selected</p>
+            <h2 id="mySelected">0</h2>
+        </div>
+
+        <div class="stat pink">
+            <p>Not selected</p>
+            <h2 id="myRejected">0</h2>
+        </div>
+
+        <div class="stat peach">
+            <p>Pending</p>
+            <h2 id="myPending">0</h2>
+        </div>
+
+    </div>
+
+    <!-- Apply for Job -->
+
+    <div class="panel">
+
+        <h2>Apply for a job</h2>
+
+        <form onsubmit="submitApplication(event)">
+
+            <label>Select a job opening</label>
+            <select id="availableJobs" required></select>
+
+            <label class="upload-zone">
+
+                <span class="upload-icon">↑</span>
+
+                <strong>Upload your resume</strong>
+
+                <small>PDF, DOCX or TXT</small>
+
+                <input type="file" id="applicantResume"
+                    accept=".pdf,.docx,.txt" required>
+
+            </label>
+
+            <button class="primary full" type="submit">
+                Submit application
+            </button>
+
+        </form>
+
+        <p id="applicationMessage" class="message"></p>
+
+    </div>
+
+    <!-- Available Jobs -->
+
+    <div class="panel">
+
+        <h2>Available job opportunities</h2>
+
+        <div id="jobListings" class="job-grid"></div>
+
+    </div>
+
+    <!-- Application History -->
+
+    <div class="panel">
+
+        <h2>My applications and feedback</h2>
+
+        <div id="myApplications"></div>
+
+    </div>
+
+    <!-- Notifications -->
+
+    <div class="panel">
+
+        <h2>My notifications</h2>
+
+        <div id="myNotifications"></div>
+
+    </div>
+
+</section>
+
+<!-- Recruiter Decision Modal -->
+
+<dialog id="decisionModal">
+
+    <form onsubmit="saveDecision(event)">
+
+        <h2>Review candidate</h2>
+
+        <p id="reviewCandidate"></p>
+
+        <input type="hidden" id="decisionId">
+
+        <label>Application status</label>
+
+        <select id="decisionStatus">
+            <option value="Selected">Selected</option>
+            <option value="Not selected">Not selected</option>
+            <option value="Pending">Pending</option>
+        </select>
+
+        <label>Reason for decision</label>
+
+        <textarea id="decisionReason" rows="5"
+            placeholder="Enter a job-related reason"></textarea>
+
+        <p id="decisionMessage" class="message"></p>
+
+        <div class="modal-actions">
+
+            <button type="button" class="secondary"
+                onclick="document.getElementById('decisionModal').close()">
+                Cancel
+            </button>
+
+            <button class="primary" type="submit">
+                Confirm decision
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<footer>
+    SmartHire 2.0 — AI-assisted recruitment demonstration
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<script src="app.js"></script>
+<!-- Luna Assistant -->
+<div style="position:fixed; bottom:25px; right:25px; z-index:9999;">
+
+    <img src="LUNA.png"
+         alt="Luna"
+         style="width:80px;
+                height:80px;
+                border-radius:50%;
+                object-fit:cover;
+                border:4px solid #C4B5FD;">
+
+    <p style="text-align:center; color:#7C3AED;">
+        Luna
+    </p>
+
+</div>
+
+</body>
+</html>
